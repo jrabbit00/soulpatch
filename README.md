@@ -4,6 +4,8 @@
 
 An agent that learns you slowly, with receipts, and only with your permission.
 
+![soulpatch demo](demo/demo.gif)
+
 Most "AI memory" tools store facts. `soulpatch` grows a *persona*: how you want
 replies to sound, how you want work done, what you're actually building. It reads
 your real conversations, proposes short rules, and waits. Nothing becomes permanent
@@ -48,6 +50,20 @@ installed into ~/.hermes/SOUL.md (backup: SOUL.md.bak-persona)
 2. **Distillation (local LLM, optional)** — asks a small model for up to 8 durable
    rules in `SECTION | rule | evidence` form. Confidence 0.6–0.7. Runs on Ollama;
    tolerant parser survives the broken JSON small models emit.
+
+## See it work
+
+The GIF above is the real CLI: `run` measures and proposes, `approve` records your
+decision, `apply` merges it, `install` writes the block into `~/.hermes/SOUL.md`.
+
+It's generated from `demo/terminal.html` (a 17-second animated frame loop):
+
+```bash
+cd demo && python3 render.py          # needs playwright + chromium
+ffmpeg -framerate 12 -i frames/f%04d.png \
+  -vf "fps=12,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" \
+  -loop 0 demo.gif
+```
 
 ## Install
 

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>soulpatch demo</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 1000px; height: 620px; overflow: hidden; background: #0b1210; }
+  body { font-family: "SF Mono", Menlo, Monaco, "DejaVu Sans Mono", monospace; }
+  #win { position: absolute; inset: 18px; background: #0e1713; border: 1px solid #1e2c26;
+         border-radius: 14px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,.6); }
+  #bar { height: 42px; display: flex; align-items: center; gap: 9px; padding: 0 16px;
+         background: #131f1a; border-bottom: 1px solid #1e2c26; }
+  .dot { width: 13px; height: 13px; border-radius: 50%; }
+  .r { background: #ff5f57; } .y { background: #febc2e; } .g { background: #28c840; }
+  #title { margin-left: 10px; color: #6c8479; font-size: 15px; letter-spacing: .2px; }
+  #term { padding: 22px 28px; font-size: 17px; line-height: 1.55; white-space: pre-wrap; }
+  .line { white-space: pre-wrap; word-break: break-word; }
+  .ps1 { color: #7ee787; }
+  .cmd { color: #e6f1ea; }
+  .dim { color: #6c8479; }
+  .head { color: #9fd4b4; }
+  .tag { color: #ffd479; }
+  .plus { color: #7ee787; }
+  .quote { color: #8ea79a; font-style: italic; }
+  .ok { color: #7ee787; }
+  #cursor { display: inline-block; width: 11px; height: 22px; background: #7ee787;
+            vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+<div id="win">
+  <div id="bar">
+    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+    <span id="title">soulpatch — ~/soulpatch</span>
+  </div>
+  <div id="term"></div>
+</div>
+<script>
+const DUR = 17.0;
+const EV = [
+  { t: 0.30, k: 'cmd', s: 'python3 soulpatch.py run' },
+  { t: 1.35, k: 'out', s: 'measuring 237 messages across 6 sessions …', c: 'dim' },
+  { t: 2.05, k: 'out', s: '[1] Voice  (conf 0.90)', c: 'head' },
+  { t: 2.20, k: 'out', s: '     + types short messages (median 8 words) — keep replies compact', c: 'plus' },
+  { t: 2.35, k: 'out', s: '     “yes test chat”', c: 'quote' },
+  { t: 2.85, k: 'out', s: '[5] Working style  (conf 0.85)', c: 'head' },
+  { t: 3.00, k: 'out', s: '     + says \'go ahead / just build it\' 9 times — prefers execution', c: 'plus' },
+  { t: 3.15, k: 'out', s: '     “yes go ahead i changed my mind”', c: 'quote' },
+  { t: 3.65, k: 'out', s: '[7] Projects  (conf 0.85)', c: 'head' },
+  { t: 3.80, k: 'out', s: '     + works on an ARM64 security VM (7 mentions)', c: 'plus' },
+  { t: 4.35, k: 'out', s: '12 pending · approve with `soulpatch approve <id…>`', c: 'dim' },
+  { t: 4.95, k: 'cmd', s: 'python3 soulpatch.py approve 1 5 7' },
+  { t: 6.10, k: 'out', s: '3 proposal(s) -> approved', c: 'ok' },
+  { t: 6.55, k: 'cmd', s: 'python3 soulpatch.py apply' },
+  { t: 7.65, k: 'out', s: 'applied 3 line(s) -> state/persona.md  (8 total)', c: 'ok' },
+  { t: 8.20, k: 'cmd', s: 'python3 soulpatch.py install' },
+  { t: 9.30, k: 'out', s: 'installed into ~/.hermes/SOUL.md', c: 'ok' },
+  { t: 9.55, k: 'out', s: '  Voice: types short messages — keep replies compact', c: 'dim' },
+  { t: 9.70, k: 'out', s: '  Working style: prefers execution over proposals', c: 'dim' },
+  { t: 9.85, k: 'out', s: '  Projects: ARM64 security VM · browser extensions', c: 'dim' },
+  { t: 10.60, k: 'blank' },
+  { t: 10.75, k: 'out', s: 'nothing was learned without approval.', c: 'tag' },
+];
+
+const term = document.getElementById('term');
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+window.seek = function (t) {
+  const MAXL = 19;
+  const lines = [];
+  EV.forEach((e) => {
+    if (t < e.t) return;
+    if (e.k === 'blank') { lines.push(''); return; }
+    if (e.k === 'cmd') {
+      const typing = Math.min(1, (t - e.t) / 0.55);
+      const shown = e.s.slice(0, Math.round(e.s.length * typing));
+      const cur = typing >= 1 ? '' : '<span id="cursor"></span>';
+      lines.push(`<span class="ps1">❯ </span><span class="cmd">${esc(shown)}</span>${cur}`);
+      return;
+    }
+    lines.push(`<span class="${e.c || ''}">${esc(e.s)}</span>`);
+  });
+  const last = EV[EV.length - 1];
+  if (t > last.t + 0.3) lines.push('<span class="ps1">❯ </span><span id="cursor"></span>');
+  // simulate a terminal that scrolls: only the newest lines stay on screen
+  const view = lines.length > MAXL ? lines.slice(lines.length - MAXL) : lines;
+  term.innerHTML = view.join('\n');
+};
+window.seek(0);
+</script>
+</body>
+</html>
