@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-persona-loop — let an AI agent slowly learn a person's voice, preferences and
+soulpatch — let an AI agent slowly learn a person's voice, preferences and
 projects from real conversations, and grow a *bounded* persona that the human
 reviews and can veto.
 
@@ -15,14 +15,14 @@ Stdlib only. Works with a local Ollama server (default) or any OpenAI-compatible
 
 Usage
 -----
-  persona.py collect [--days 14]          # read recent sessions -> digest
-  persona.py distill                      # digest -> candidate proposals
-  persona.py run [--days 14]              # collect + distill (stages, never applies)
-  persona.py list                         # pending proposals
-  persona.py approve 3 5 | reject 4       # decide on proposals by id
-  persona.py apply [--dry-run]            # merge approved -> persona.md
-  persona.py show | install | history | revert [N]
-  persona.py stats
+  soulpatch.py collect [--days 14]          # read recent sessions -> digest
+  soulpatch.py distill                      # digest -> candidate proposals
+  soulpatch.py run [--days 14]              # collect + distill (stages, never applies)
+  soulpatch.py list                         # pending proposals
+  soulpatch.py approve 3 5 | reject 4       # decide on proposals by id
+  soulpatch.py apply [--dry-run]            # merge approved -> persona.md
+  soulpatch.py show | install | history | revert [N]
+  soulpatch.py stats
 """
 
 from __future__ import annotations
@@ -51,8 +51,8 @@ CONFIG = ROOT / "config.json"
 
 HERMES_DB = HOME / ".hermes" / "state.db"
 SOUL = HOME / ".hermes" / "SOUL.md"
-MARK_START = "<!-- persona-loop:start -->"
-MARK_END = "<!-- persona-loop:end -->"
+MARK_START = "<!-- soulpatch:start -->"
+MARK_END = "<!-- soulpatch:end -->"
 
 SECTIONS = ["Voice", "Working style", "Projects", "Preferences"]
 
@@ -89,7 +89,7 @@ def save_config(cfg: dict) -> None:
 
 
 def die(msg: str, code: int = 1):
-    print(f"persona-loop: {msg}", file=sys.stderr)
+    print(f"soulpatch: {msg}", file=sys.stderr)
     raise SystemExit(code)
 
 
@@ -538,7 +538,7 @@ def looks_secret(s: str) -> bool:
 def cmd_distill(args, cfg):
     ensure_state()
     if not DIGEST.exists():
-        die("no digest yet — run `persona.py collect` first")
+        die("no digest yet — run `soulpatch.py collect` first")
     digest = json.loads(DIGEST.read_text())
     days = digest["days"]
     prompt = BULLET_PROMPT.format(days=days, digest=digest["text"])
@@ -574,7 +574,7 @@ def cmd_distill(args, cfg):
     for i, p in enumerate(props, 1):
         p["id"] = i
     PROPOSALS.write_text(json.dumps(props, indent=2) + "\n")
-    print(f"{added} new candidate(s) staged — review with `persona.py list`")
+    print(f"{added} new candidate(s) staged — review with `soulpatch.py list`")
 
 
 def next_id(props: list[dict]) -> int:
@@ -587,7 +587,7 @@ def next_id(props: list[dict]) -> int:
 def cmd_list(args, cfg):
     ensure_state()
     if not PROPOSALS.exists():
-        print("nothing staged — run `persona.py run`")
+        print("nothing staged — run `soulpatch.py run`")
         return
     props = [p for p in json.loads(PROPOSALS.read_text()) if p.get("status") == "pending"]
     if not props:
@@ -598,7 +598,7 @@ def cmd_list(args, cfg):
         print(f"     + {p['text']}")
         if p.get("evidence"):
             print(f"     “{p['evidence']}”")
-    print(f"\n{len(props)} pending · approve with `persona.py approve <id…>`")
+    print(f"\n{len(props)} pending · approve with `soulpatch.py approve <id…>`")
 
 
 def set_status(ids: list[int], status: str) -> None:
@@ -684,7 +684,7 @@ def cmd_apply(args, cfg):
     props = json.loads(PROPOSALS.read_text())
     approved = [p for p in props if p.get("status") == "approved"]
     if not approved:
-        print("nothing approved yet — `persona.py approve <id>` first")
+        print("nothing approved yet — `soulpatch.py approve <id>` first")
         return
     by = parse_persona(PERSONA.read_text()) if PERSONA.exists() else {s: [] for s in SECTIONS}
     have = {norm(it["text"]) for items in by.values() for it in items}
@@ -825,7 +825,7 @@ def cmd_run(args, cfg):
 
 # --------------------------------------------------------------------------- #
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="persona.py", description=__doc__.splitlines()[1])
+    ap = argparse.ArgumentParser(prog="soulpatch.py", description=__doc__.splitlines()[1])
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("collect"); p.add_argument("--days", type=int); p.set_defaults(fn=cmd_collect)

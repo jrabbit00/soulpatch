@@ -1,14 +1,16 @@
-# persona-loop
+# soulpatch 🩹
 
-**An agent that learns you — slowly, with receipts, and only with your permission.**
+**Your agent grows a soul — one approved line at a time.**
 
-Most "AI memory" tools store facts. `persona-loop` grows a *persona*: how you want
+An agent that learns you slowly, with receipts, and only with your permission.
+
+Most "AI memory" tools store facts. `soulpatch` grows a *persona*: how you want
 replies to sound, how you want work done, what you're actually building. It reads
 your real conversations, proposes short rules, and waits. Nothing becomes permanent
 until you approve it.
 
 ```
-$ persona-loop run            # measure + propose (never applies)
+$ soulpatch run            # measure + propose (never applies)
 [1] Voice  (conf 0.86)
      + usually types in lowercase (84% of messages) — casual register
      “how is the memory on my device”
@@ -16,20 +18,20 @@ $ persona-loop run            # measure + propose (never applies)
      + says 'go ahead / just build it' 9 times — prefers execution over proposals
      “yes go ahead i changed my mind”
 [7] Projects  (conf 0.85)
-     + works on the Kali ARM vm (7 mentions)
-     “my kali vm wont shut down normally”
+     + works on an ARM64 security VM (7 mentions)
+     “my vm wont shut down normally”
 
-$ persona-loop approve 1 5 7
-$ persona-loop apply
+$ soulpatch approve 1 5 7
+$ soulpatch apply
 applied 3 line(s) -> state/persona.md (8 total)
 
-$ persona-loop install
+$ soulpatch install
 installed into ~/.hermes/SOUL.md (backup: SOUL.md.bak-persona)
 ```
 
 ## Why it's different
 
-| Most memory tools | persona-loop |
+| Most memory tools | soulpatch |
 |---|---|
 | Auto-write facts into a vector DB | Proposes rules, human approves each one |
 | "Trust the model" | Measured signals first (deterministic, auditable) |
@@ -51,11 +53,11 @@ installed into ~/.hermes/SOUL.md (backup: SOUL.md.bak-persona)
 
 ```bash
 # no dependencies — Python 3.10+ stdlib only
-cd persona-loop
-python3 persona.py collect      # read ~/.hermes/state.db, build a digest
-python3 persona.py signals      # measured candidates
-python3 persona.py distill      # LLM candidates (optional)
-python3 persona.py list         # review
+cd soulpatch
+python3 soulpatch.py collect      # read ~/.hermes/state.db, build a digest
+python3 soulpatch.py signals      # measured candidates
+python3 soulpatch.py distill      # LLM candidates (optional)
+python3 soulpatch.py list         # review
 ```
 
 Config lives in `config.json`:
@@ -101,14 +103,14 @@ Config lives in `config.json`:
 
 ```bash
 # stage fresh candidates every night; you review when you feel like it
-0 3 * * *  cd ~/Desktop/persona-loop && python3 persona.py run --no-llm
+0 3 * * *  cd ~/Desktop/soulpatch && python3 soulpatch.py run --no-llm
 ```
 
 Or as a Hermes cron job — it only stages, it never applies.
 
 ## Roadmap (if this becomes a product)
 
-- `persona-loop diff --since 7d` — show what the agent thinks changed about you.
+- `soulpatch diff --since 7d` — show what the agent thinks changed about you.
 - Multi-persona profiles (work / personal) with separate budgets.
 - Trait *timeline* — "you've gotten terser over 3 months".
 - Export/import as a signed `.persona` file (portable across agent frameworks).
