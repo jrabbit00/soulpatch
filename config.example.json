@@ -1,0 +1,12 @@
+{
+  "backend": "ollama",
+  "ollama_url": "http://127.0.0.1:11434",
+  "model": "llama3.1:8b",
+  "openai_url": "http://127.0.0.1:11434/v1",
+  "openai_key": "ollama",
+  "days": 14,
+  "max_digest_chars": 12000,
+  "max_persona_lines": 28,
+  "min_confidence": 0.5,
+  "messages_per_session": 10
+}

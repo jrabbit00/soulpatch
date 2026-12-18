@@ -1,0 +1,8 @@
+# learned state is personal — never commit it
+state/
+*.persona
+.DS_Store
+__pycache__/
+*.pyc
+.venv*/
+config.json
